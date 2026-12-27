@@ -1,0 +1,44 @@
+{
+  "name": "agent-email",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A powerful agent-friendly email system on Cloudflare Workers: inbox, outbound mail, attachments, scheduled email tasks, and an agent skill.",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm --dir frontend install --frozen-lockfile && pnpm --dir frontend run build && pnpm --dir worker install --frozen-lockfile",
+    "deploy": "wrangler d1 execute DB --remote --file db/schema.sql && wrangler deploy",
+    "dev:worker": "pnpm --dir worker dev",
+    "dev:frontend": "pnpm --dir frontend dev"
+  },
+  "devDependencies": {
+    "pnpm": "10.10.0",
+    "wrangler": "4.171.0"
+  },
+  "cloudflare": {
+    "label": "Agent Email",
+    "products": [
+      "Workers",
+      "D1",
+      "R2",
+      "Durable Objects",
+      "Email Routing",
+      "Email Sending"
+    ],
+    "categories": [
+      "email",
+      "ai"
+    ],
+    "docs_url": "https://github.com/MallocPointer/agent-email",
+    "bindings": {
+      "JWT_SECRET": {
+        "description": "A long random string used to sign address and admin JWTs. Generate with `openssl rand -hex 32`."
+      },
+      "ADMIN_PASSWORDS": {
+        "description": "JSON array of admin passwords, e.g. `[\"change-me-admin-password\"]`. Used for `/admin` login."
+      },
+      "PASSWORDS": {
+        "description": "Optional JSON array of site-wide access passwords, e.g. `[\"change-me-site-password\"]`. Leave empty if you do not want an extra site password."
+      }
+    }
+  }
+}

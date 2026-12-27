@@ -1,0 +1,9 @@
+# Generate with: openssl rand -hex 32
+JWT_SECRET=replace-with-a-long-random-string
+
+# JSON array; use one or more admin passwords for /admin login.
+ADMIN_PASSWORDS=["replace-with-a-strong-admin-password"]
+
+# Optional JSON array; site-wide password required by /api/* and the web UI.
+# Leave empty or remove this line if you do not want an extra site password.
+PASSWORDS=["replace-with-a-site-password"]

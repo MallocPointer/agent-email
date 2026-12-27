@@ -1,0 +1,103 @@
+name = "agent-email"
+main = "src/worker.ts"
+compatibility_date = "2026-12-10"
+compatibility_flags = ["nodejs_compat"]
+keep_vars = true
+
+# Serve the SPA from the same Worker (no separate Pages project).
+[assets]
+directory = "../frontend/dist/"
+binding = "ASSETS"
+run_worker_first = true
+
+# Daily fallback cron: cleanup + recovery if a Durable Object alarm was missed.
+# Normal scheduled sends are driven by the MailScheduler Durable Object alarm.
+[triggers]
+crons = ["0 0 * * *"]
+
+[[durable_objects.bindings]]
+name = "MAIL_SCHEDULER"
+class_name = "MailScheduler"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MailScheduler"]
+
+[vars]
+PREFIX = ""
+DOMAINS = ["example.com"]
+DEFAULT_DOMAINS = ["example.com"]
+AGENT_ADDRESS = "agent@example.com"
+TITLE = "Agent Email"
+DEFAULT_LANG = "zh"
+
+# Private single-mailbox deployment: users cannot self-create addresses.
+ENABLE_USER_CREATE_EMAIL = false
+DISABLE_ANONYMOUS_USER_CREATE_EMAIL = true
+ENABLE_USER_DELETE_EMAIL = true
+DISABLE_USER_SYSTEM = true
+
+# Address password login + 30-day renewable address JWT.
+ENABLE_ADDRESS_PASSWORD = true
+ADDRESS_PASSWORD_LOGIN_ONLY = true
+
+# Storage / parsing.
+ENABLE_MAIL_READ_STATUS = true
+ENABLE_MAIL_GZIP = true
+ENABLE_RAW_MAIL_CHUNKS = true
+REMOVE_ALL_ATTACHMENT = false
+REMOVE_EXCEED_SIZE_ATTACHMENT = false
+ENABLE_CHECK_JUNK_MAIL = false
+
+# Local verification-code extraction only; mail is never sent to an AI model.
+ENABLE_AI_EMAIL_EXTRACT = true
+AI_EXTRACT_MODE = "local"
+ENABLE_MAIL_PROCESSING = false
+ENABLE_CUSTOM_MAIL_PROCESSING = false
+
+# Disable features we do not use, to reduce attack surface.
+ENABLE_AUTO_REPLY = false
+ENABLE_WEBHOOK = false
+ENABLE_REDEEM_CODE = false
+ENABLE_INDEX_ABOUT = false
+ENABLE_ADDRESS_EXPIRY = false
+DISABLE_SHOW_GITHUB = true
+DISABLE_SHOW_GITHUB_FOR_USER = true
+
+# Admin: username + password login; empty IP whitelist means all IPs may reach
+# the login endpoint (the password + WAF challenge are the controls).
+ADMIN_USERNAME = "admin"
+DISABLE_ADMIN_PASSWORD_CHECK = false
+ENABLE_GLOBAL_TURNSTILE_CHECK = false
+
+# Sending.
+DEFAULT_SEND_BALANCE = 100
+SEND_MAIL_DOMAINS = ["example.com"]
+
+# Show agent connection info in the address credential dialog.
+ENABLE_AGENT_EMAIL_INFO = true
+COPYRIGHT = "Agent Email"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agent-email-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[send_email]]
+name = "SEND_MAIL"
+allowed_sender_addresses = ["agent@example.com"]
+
+# Scheduled-mail attachments live in R2 under the scheduled-mail-attachments/ prefix.
+[[r2_buckets]]
+binding = "MAIL_ATTACHMENTS"
+bucket_name = "agent-email-attachments"
+
+# 10 requests/minute per path+IP for new_address / send_mail / register / redeem.
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true
