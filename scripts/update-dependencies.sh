@@ -15,11 +15,6 @@ pnpm up
 pnpm add -D wrangler@latest
 cd ..
 
-cd vitepress-docs/
-pnpm up --latest
-pnpm add -D wrangler@latest
-cd ..
-
 cd e2e/ || exit 1
 npx --yes npm-check-updates@23.0.0 --upgrade --reject postal-mime
 POSTAL_MIME_VERSION="$(node -p "require('../worker/package.json').dependencies['postal-mime']")"

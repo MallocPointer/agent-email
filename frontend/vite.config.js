@@ -46,9 +46,9 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
       manifest: {
-        name: 'Temp Email',
-        short_name: 'Temp Email',
-        description: 'Temp Email - Temporary Email',
+        name: 'Agent Email',
+        short_name: 'Agent Email',
+        description: 'Agent Email — self-hosted mailbox for humans and AI agents',
         theme_color: '#ffffff',
         icons: [
           {

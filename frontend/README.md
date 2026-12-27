@@ -1,29 +1,11 @@
-# cloudflare_temp_email
+# Agent Email Frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Vue 3 + Vite + Naive UI single-page app for Agent Email.
 
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vitejs.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
+```bash
+pnpm install
+pnpm dev       # local development
+pnpm build     # production build into dist/
 ```
 
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
+See the repository [README](../README.md) for full deployment instructions.

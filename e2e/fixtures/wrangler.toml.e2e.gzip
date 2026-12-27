@@ -1,4 +1,4 @@
-name = "cloudflare_temp_email_gzip"
+name = "agent_email_gzip"
 main = "../e2e/fixtures/worker.ts"
 compatibility_date = "2025-04-01"
 compatibility_flags = [ "nodejs_compat" ]
@@ -31,7 +31,7 @@ id = "e2e-test-kv-gzip-00000000-0000-0000-0000-000000000000"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "e2e-temp-email-gzip"
+database_name = "e2e-agent-email-gzip"
 database_id = "e2e-test-db-gzip-00000000-0000-0000-0000-000000000000"
 
 [alias]

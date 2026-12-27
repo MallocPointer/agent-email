@@ -1,6 +1,6 @@
 ---
 name: agent-email
-description: Read, search, send, and manage agent@yourdomain.com through the Cloudflare temp-email API at https://mail.example.com. Supports one-off and recurring scheduled mail with attachments, recipient groups, task filtering, retention cleanup, inbox reading, attachment download, and sent-box inspection. Use when a task needs to check the agent inbox, read a message, download an attachment, send an email with attachments, create or manage scheduled email tasks, or inspect quotas and scheduler state. Includes plaintext credentials in config.env and a standard-library-only CLI helper (mail.py).
+description: Read, search, send, and manage agent@yourdomain.com through the Agent Email API at https://mail.example.com. Supports one-off and recurring scheduled mail with attachments, recipient groups, task filtering, retention cleanup, inbox reading, attachment download, and sent-box inspection. Use when a task needs to check the agent inbox, read a message, download an attachment, send an email with attachments, create or manage scheduled email tasks, or inspect quotas and scheduler state. Includes plaintext credentials in config.env and a standard-library-only CLI helper (mail.py).
 ---
 
 # Email Agent — agent@yourdomain.com

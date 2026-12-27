@@ -1,11 +1,11 @@
-name = "cloudflare_temp_email"
+name = "agent-email"
 main = "src/worker.ts"
 compatibility_date = "2025-04-01"
 compatibility_flags = [ "nodejs_compat" ]
 keep_vars = true
 # if you want use custom_domain, you need to add routes
 # routes = [
-# 	{ pattern = "temp-email-api.xxxxx.xyz", custom_domain = true },
+# 	{ pattern = "mail.example.com", custom_domain = true },
 # ]
 
 # if you want deploy worker with frontend assets, you need to add assets
@@ -108,7 +108,7 @@ ENABLE_AUTO_REPLY = false
 # }
 # """
 # Footer text
-# COPYRIGHT = "Dream Hunter"
+# COPYRIGHT = "Agent Email"
 # DISABLE_SHOW_GITHUB = true
 # DISABLE_SHOW_GITHUB_FOR_USER = true
 # Status monitoring page URL
@@ -142,7 +142,7 @@ ENABLE_AUTO_REPLY = false
 # Frontend URL
 # FRONTEND_URL = "https://xxxx.xxx"
 # Backend public URL for signed webhook attachment links
-# BACKEND_URL = "https://temp-email-api.example.com"
+# BACKEND_URL = "https://mail.example.com"
 # Enable check junk mail
 # ENABLE_CHECK_JUNK_MAIL = false
 # junk mail check list: reject registered failure/error results; none and SPF/DKIM neutral are treated as absent
