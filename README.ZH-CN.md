@@ -170,6 +170,33 @@ npx wrangler secret put PASSWORDS
 
 ---
 
+## Cloudflare WAF 与后台删除
+
+Agent Email 有两条不同的 HTTP 路径，需要区别配置 Cloudflare WAF：
+
+- **`/api/*`（包括 `/api/scheduler/*`）是邮箱和 Agent API。** 由邮箱 JWT 和可选站点密码保护，Agent、Skill CLI 和脚本会直接调用这些接口。如果 Cloudflare WAF 对 `/api/*` 发起浏览器挑战，这些客户端只会拿到一个 HTML 挑战页而不是 JSON。请让 `/api/*` 跳过 WAF 挑战（或放在 WAF 跳过保护规则里）。
+- **`/admin/*` 是浏览器管理后台。** 使用管理员用户名/密码，可以额外套一层 Cloudflare WAF 浏览器挑战。但如果 WAF 规则对 `/admin/*` 的非 GET 方法发起 Managed Challenge，或者“跳过保护”规则只放行了 `GET`/`POST`，那么 `DELETE`/`PUT`/`PATCH` 请求会在到达 Worker 之前直接收到 `403` HTML 挑战页。浏览器后台里的 `fetch()` 无法完成交互式挑战，表现出来的就是“删除已完成任务失败”“清理已完成没反应”，但实际上 Worker、定时任务和“完成后自动删除”设置都没有问题。这是 WAF / 跳过保护规则的设计问题，不是任务自动删除选项的问题。
+
+### 内置的后台删除兼容
+
+前端已经自动绕开这个非 GET 的后台挑战：所有 `DELETE /admin/*` 请求会以 `POST /admin/*` 发出，并附带 `x-http-method-override: DELETE` 请求头；`worker/src/worker.ts` 在请求通过 Cloudflare 后把它还原成 `DELETE`。Worker 仍然执行原来的管理员鉴权校验，不会降低安全性。
+
+### 推荐的 Cloudflare 配置
+
+1. 为 `/api/*` 添加 WAF 跳过规则，保证 Agent 和 `mail.py` 不会被浏览器挑战拦截。
+2. `/admin/*` 可以保留 WAF 浏览器挑战；管理员密码仍然是主要认证手段。
+3. 如果你还会用 `curl`/脚本直接调用 `/admin/*`，或使用 `PUT /admin/redeem_codes/:id` 这类非 DELETE 的后台写操作，请把 `/admin/*`（至少它的非 GET 方法）也加入 WAF 跳过保护。内置管理后台的**删除**按钮已经通过上面的 POST 覆盖方式兼容，无需额外配置。
+
+可以用一句话记住这个设计：
+
+```text
+/api/*      给机器/Agent 用 -> 邮箱 JWT + 站点密码保护，WAF 跳过
+/admin/*    给人在浏览器用   -> 管理员密码 + 可选 WAF 挑战
+前端 DELETE /admin/* -> POST + x-http-method-override: DELETE -> Worker 还原为 DELETE
+```
+
+---
+
 ## Agent Skill
 
 仓库自带 Agent Skill 和仅依赖 Python 标准库的 CLI：[`skills/agent-email/`](skills/agent-email/)。

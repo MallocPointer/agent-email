@@ -170,6 +170,33 @@ Do **not** commit `.dev.vars`, `.env`, or any real secrets.
 
 ---
 
+## Cloudflare WAF & Admin Deletes
+
+Agent Email has two separate HTTP surfaces, and they need different Cloudflare WAF treatment:
+
+- **`/api/*` (including `/api/scheduler/*`) is the mailbox and agent API.** It is protected by mailbox JWTs and the optional site password. Agents, the CLI and scripts call these endpoints directly. If a Cloudflare WAF rule challenges `/api/*`, those clients receive a browser-only HTML challenge instead of JSON. Keep `/api/*` exempt from WAF challenges (or covered by a WAF Skip rule).
+- **`/admin/*` is the browser admin panel.** It uses the admin username/password and can reasonably sit behind a Cloudflare WAF challenge. However, if your WAF rule challenges non-GET methods on `/admin/*` (or your Skip rule only covers `GET`/`POST`), `DELETE`/`PUT`/`PATCH` requests receive a `403` HTML challenge before reaching the Worker. A background `fetch()` in the admin UI cannot complete an interactive challenge, so deleting a completed task or clicking “Clean completed” appears to fail even though the Worker and the scheduled-mail settings are fine. This is a WAF/skip-rule design issue, not the task's auto-delete option.
+
+### Built-in compatibility for admin deletes
+
+The SPA works around the non-GET admin challenge automatically: every `DELETE /admin/*` is sent as `POST /admin/*` with the header `x-http-method-override: DELETE`, and `worker/src/worker.ts` converts it back to `DELETE` after Cloudflare has let the request through. The Worker still enforces the normal admin authentication, so this does not weaken access control.
+
+### Recommended Cloudflare configuration
+
+1. Add a WAF Skip rule for `/api/*` so agents and `mail.py` are never blocked by a browser challenge.
+2. Optionally protect `/admin/*` with WAF browser challenges; the admin password remains the primary authentication.
+3. If you also call `/admin/*` directly with `curl`/scripts, or use non-DELETE admin mutations such as `PUT /admin/redeem_codes/:id`, include `/admin/*` (or at least its non-GET methods) in the WAF Skip rule. The built-in admin **delete** buttons already work through the POST override described above.
+
+A minimal mental model:
+
+```text
+/api/*      -> machine/agent API  -> JWT + site password, WAF-skip
+/admin/*    -> human admin UI     -> admin password + optional WAF challenge
+DELETE /admin/* from SPA -> POST + x-http-method-override: DELETE -> Worker restores DELETE
+```
+
+---
+
 ## Agent Skill
 
 This repository includes an agent-friendly skill and standard-library Python CLI at [`skills/agent-email/`](skills/agent-email/).
