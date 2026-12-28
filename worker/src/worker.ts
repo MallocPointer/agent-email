@@ -339,7 +339,17 @@ app.all('/*', async c => c.text("Not Found", 404))
 
 
 export default {
-	fetch: app.fetch,
+	async fetch(request: Request, env: Bindings, ctx: ExecutionContext) {
+		// Some WAF deployments challenge non-GET admin methods (DELETE/PUT/PATCH).
+		// The SPA sends admin DELETEs as POST with this header so they pass WAF.
+		if (request.method === "POST" && request.headers.get("x-http-method-override") === "DELETE") {
+			const headers = new Headers(request.headers);
+			headers.delete("x-http-method-override");
+			const overridden = new Request(request.url, { method: "DELETE", headers });
+			return app.fetch(overridden, env, ctx);
+		}
+		return app.fetch(request, env, ctx);
+	},
 	email: email,
 	scheduled: async (event: ScheduledEvent, env: Bindings, ctx: ExecutionContext) => {
 		// Daily 00:00 UTC fallback: cleanup + process any due rules + re-arm

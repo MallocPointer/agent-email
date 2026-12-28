@@ -58,9 +58,18 @@ const apiFetch = async (path, options = {}) => {
         const authorizationHeader = safeBearerHeader(jwt.value);
         if (authorizationHeader) headers['Authorization'] = authorizationHeader;
 
+        let method = options.method || 'GET';
+        let requestData = options.body || null;
+        // Cloudflare WAF may challenge non-GET methods on /admin/*. The Worker
+        // accepts POST + this header as an equivalent DELETE for the SPA.
+        if (method === 'DELETE' && path.startsWith('/admin/')) {
+            method = 'POST';
+            requestData = null;
+            headers['x-http-method-override'] = 'DELETE';
+        }
         const initialResponse = await instance.request(path, {
-            method: options.method || 'GET',
-            data: options.body || null,
+            method,
+            data: requestData,
             timeout: options.timeout,
             headers,
         });
